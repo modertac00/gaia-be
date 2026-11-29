@@ -1,3 +1,5 @@
+> **Phase 2 update:** See [Gaia SQS integration and rollout](docs/GAIA_SQS_INTEGRATION.md) for the new opt-in messaging implementation and validation gates. Historical Phase 1 notes below are not the current messaging contract.
+
 > **OIDC bootstrap prerequisite:** If `configure-aws-credentials` repeatedly retries on the infrastructure job, follow [docs/OIDC_IMMUTABLE_SUBJECT_AND_BOOTSTRAP.md](docs/OIDC_IMMUTABLE_SUBJECT_AND_BOOTSTRAP.md). The GitHub workflow cannot repair its own role trust.
 
 > **Configuration update:** See [docs/FLEXIBLE_CONFIGURATION.md](docs/FLEXIBLE_CONFIGURATION.md) and [docs/GAIA_ECS_RESOURCE_CONFIGURATION.md](docs/GAIA_ECS_RESOURCE_CONFIGURATION.md). Infrastructure targets, task CPU/memory sizing, and ECS rollout policy are environment-configurable with reviewed defaults; no secret values are stored in the repository.

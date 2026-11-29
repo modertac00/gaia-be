@@ -1,3 +1,5 @@
+> **Phase 2 update:** See [Gaia SQS integration and rollout](GAIA_SQS_INTEGRATION.md) for the new opt-in messaging implementation and validation gates. Historical Phase 1 notes below are not the current messaging contract.
+
 # Deferred integration register (not Phase 1)
 
 1. Enable Gaia public Traefik route only after DNS is selected, ACM/Let's Encrypt configured, and gateway governance reviewed. Gaia is prepared with stable port 3001, `/health`, `/ready`, and `CORS_ALLOWED_ORIGINS`.

@@ -17,7 +17,8 @@
     "account:create:compiled": "node dist-deploy/scripts/create-account.js",
     "db:verify:compiled": "node dist-deploy/scripts/verify-db.js",
     "db:plan:compiled": "node dist-deploy/scripts/check-migrations.js",
-    "test:migrations": "node --test test/migrations/*.test.cjs"
+    "test:migrations": "node --test test/migrations/*.test.cjs",
+    "test:messaging": "node --test test/messaging/*.test.cjs"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
@@ -30,7 +31,8 @@
     "class-validator": "^0.14.1",
     "pg": "^8.13.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "@aws-sdk/client-sqs": "3.988.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

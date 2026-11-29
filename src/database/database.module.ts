@@ -16,7 +16,7 @@ import { DATABASE_POOL } from './database.tokens'
           throw new Error('DATABASE_URL is required')
         }
 
-        return new Pool({ connectionString })
+        return new Pool({ connectionString, connectionTimeoutMillis: 10000, statement_timeout: 30000 })
       },
     },
   ],

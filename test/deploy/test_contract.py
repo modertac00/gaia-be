@@ -9,7 +9,9 @@ class ContractTests(unittest.TestCase):
   self.assertEqual(cfg['dbMigratorPasswordSecretArn'],'${DB_MIGRATION_PASSWORD_SECRET_ARN}')
   self.assertEqual(cfg['account'],'${AWS_ACCOUNT_ID}')
   self.assertFalse(cfg['publicIngressEnabled'])
-  self.assertFalse(cfg['sqsEnabled'])
+  self.assertTrue(cfg['sqsEnabled'])
+  self.assertEqual(cfg['jobsQueueName'],'moderta-prod-ai-jobs')
+  self.assertEqual(cfg['statusQueueName'],'moderta-prod-ai-status')
  def test_environment_resolution_and_no_mock_response(self):
   import importlib
   template=json.loads((ROOT/'config/deployment-targets/production.json').read_text())

@@ -6,6 +6,22 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: gaia-test-only
+          POSTGRES_DB: gaia_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d gaia_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      GAIA_TEST_DATABASE_URL: postgresql://postgres:gaia-test-only@localhost:5432/gaia_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -14,7 +30,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run build && npm run build:deploy
-      - run: npm run test:migrations
+      - run: npm run test:migrations && npm run test:messaging
       - run: python3 -m unittest discover -s test/deploy -p 'test_*.py'
       - run: python3 -m compileall -q deploy
       - name: Check CDK foundation

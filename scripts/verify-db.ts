@@ -15,11 +15,14 @@ async function main(){
   if(!v.pgcrypto_installed)throw Error('Administrator must install pgcrypto before migrations')
   if(stage==='post'){
    const tables=await pool.query(`SELECT tablename FROM pg_tables WHERE schemaname='public'`)
-   if(!tables.rows.some(x=>x.tablename==='app_users'))throw Error('Gaia schema missing')
+   for(const table of ['app_users','gaia_ai_tasks','gaia_ai_outbox','gaia_ai_results','gaia_ai_sources','gaia_ai_evidence','gaia_ai_related_links','gaia_ai_idempotency'])if(!tables.rows.some(x=>x.tablename===table))throw Error('Gaia schema missing: '+table)
    if(role==='app'){
     const grants=await pool.query(`SELECT has_table_privilege(current_user,'public.app_users','SELECT') AS r,
       has_table_privilege(current_user,'public.app_users','INSERT') AS w`)
     if(!grants.rows[0].r||!grants.rows[0].w)throw Error('Gaia app lacks DML grants')
+    for(const table of ['gaia_ai_tasks','gaia_ai_outbox','gaia_ai_results','gaia_ai_sources','gaia_ai_evidence','gaia_ai_related_links','gaia_ai_idempotency']){
+      const rights=await pool.query(`select has_table_privilege(current_user,$1,'SELECT') and has_table_privilege(current_user,$1,'INSERT') and has_table_privilege(current_user,$1,'UPDATE') and has_table_privilege(current_user,$1,'DELETE') as ok`,['public.'+table]);if(!rights.rows[0].ok)throw Error('Gaia app lacks messaging grants: '+table)
+    }
     const ledger=await pool.query(`SELECT to_regclass('public.schema_migrations') AS tbl`)
     if(ledger.rows[0].tbl){
      const access=await pool.query(`SELECT has_table_privilege(current_user,'public.schema_migrations','SELECT') AS can_read`)

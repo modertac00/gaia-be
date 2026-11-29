@@ -1,3 +1,5 @@
+> **Phase 2 update:** See [Gaia SQS integration and rollout](docs/GAIA_SQS_INTEGRATION.md) for the new opt-in messaging implementation and validation gates. Historical Phase 1 notes below are not the current messaging contract.
+
 # Gaia Backend
 
 NestJS API for Gaia authentication backed by Postgres.

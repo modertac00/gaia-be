@@ -12,8 +12,24 @@ concurrency:
   cancel-in-progress: false
 jobs:
   checks:
-    if: inputs.confirmation == 'DEPLOY'
+    if: inputs.confirmation == 'DEPLOY' && github.ref == 'refs/heads/aws-sqs-fix'
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: gaia-test-only
+          POSTGRES_DB: gaia_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d gaia_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      GAIA_TEST_DATABASE_URL: postgresql://postgres:gaia-test-only@localhost:5432/gaia_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,7 +38,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run build && npm run build:deploy
-      - run: npm run test:migrations
+      - run: npm run test:migrations && npm run test:messaging
       - run: python3 -m unittest discover -s test/deploy -p 'test_*.py'
       - run: python3 -m compileall -q deploy
   build:
@@ -67,6 +83,9 @@ jobs:
       APP_DEPLOY_ROLE_NAME: ${{ vars.APP_DEPLOY_ROLE_NAME }}
       AWS_ACCOUNT_ID: ${{ vars.AWS_ACCOUNT_ID }}
       AWS_REGION: ${{ vars.AWS_REGION }}
+      SQS_ENABLED: ${{ vars.SQS_ENABLED }}
+      SQS_SUBMISSION_ENABLED: ${{ vars.SQS_SUBMISSION_ENABLED }}
+      AI_DOCUMENT_BUCKET: ${{ vars.AI_DOCUMENT_BUCKET }}
       CLOUDWATCH_ALARM_PREFIX: ${{ vars.CLOUDWATCH_ALARM_PREFIX }}
       CLOUDWATCH_LOG_GROUP: ${{ vars.CLOUDWATCH_LOG_GROUP }}
       DB_APP_PASSWORD_SECRET_ARN: ${{ vars.DB_APP_PASSWORD_SECRET_ARN }}
@@ -150,4 +169,4 @@ jobs:
         run: python3 deploy/release.py
       - name: Summary
         run: |
-          echo 'Gaia ECS private release complete; no Traefik/DNS/SQS changes performed.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Gaia ECS private release complete; no Traefik/DNS or queue provisioning performed.' >> "$GITHUB_STEP_SUMMARY"

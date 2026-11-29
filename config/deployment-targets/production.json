@@ -25,5 +25,7 @@
   "alarmPrefix": "${CLOUDWATCH_ALARM_PREFIX}",
   "port": 3001,
   "publicIngressEnabled": false,
-  "sqsEnabled": false
+  "sqsEnabled": true,
+  "jobsQueueName": "moderta-prod-ai-jobs",
+  "statusQueueName": "moderta-prod-ai-status"
 }

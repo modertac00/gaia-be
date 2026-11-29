@@ -1,3 +1,5 @@
+> **Phase 2 update:** See [Gaia SQS integration and rollout](GAIA_SQS_INTEGRATION.md) for the new opt-in messaging implementation and validation gates. Historical Phase 1 notes below are not the current messaging contract.
+
 # Phase 2 backlog — deliberately unimplemented
 - Gaia research creation currently writes `queued` to PostgreSQL without publishing SQS. Implement validated and idempotent task enqueue/outbox.
 - Gaia currently lacks AI status queue consumer and response-to-research persistence; align schema and response contracts with AI backend.

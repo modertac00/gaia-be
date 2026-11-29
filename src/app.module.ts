@@ -5,6 +5,7 @@ import { DatabaseModule } from './database/database.module'
 import { HealthController } from './health.controller'
 import { ReadyController } from './ready.controller'
 import { InitModule } from './init/init.module'
+import { MessagingModule } from './messaging/messaging.module'
 import { ResearchModule } from './research/research.module'
 
 @Module({
@@ -16,6 +17,7 @@ import { ResearchModule } from './research/research.module'
     AuthModule,
     InitModule,
     ResearchModule,
+    MessagingModule,
   ],
   controllers: [HealthController, ReadyController],
 })

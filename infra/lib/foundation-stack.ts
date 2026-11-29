@@ -19,7 +19,14 @@ export class GaiaFoundationStack extends Stack {
   const runtime=new iam.Role(this,'Runtime',{roleName:str(props.cfg,'runtimeRoleName'),assumedBy:new iam.ServicePrincipal('ecs-tasks.amazonaws.com')});
   const log=new logs.LogGroup(this,'Logs',{logGroupName:str(props.cfg,'logGroup'),retention:logs.RetentionDays.ONE_MONTH,removalPolicy:RemovalPolicy.RETAIN});
   execution.addToPolicy(new iam.PolicyStatement({sid:'ReadGaiaSecretsOnly',actions:['secretsmanager:GetSecretValue'],resources:[...dbArns,ghcrSecretArn]}));
-  // Runtime role intentionally has no SQS, Bedrock, S3, RDS admin or public routing permission in Phase 1.
+  // Queues are externally owned by the shared messaging infrastructure, never created here.
+  if(props.cfg.sqsEnabled===true){
+   const jobs=str(props.cfg,'jobsQueueName'),status=str(props.cfg,'statusQueueName');
+   if(jobs===status||![jobs,status].every(n=>/^[a-zA-Z0-9_-]{1,80}$/.test(n)))throw Error('Invalid SQS queue names');
+   const arn=(n:string)=>`arn:aws:sqs:${region}:${account}:${n}`;
+   runtime.addToPolicy(new iam.PolicyStatement({sid:'PublishGaiaJobs',actions:['sqs:SendMessage','sqs:GetQueueAttributes'],resources:[arn(jobs)]}));
+   runtime.addToPolicy(new iam.PolicyStatement({sid:'ConsumeGaiaStatus',actions:['sqs:ReceiveMessage','sqs:DeleteMessage','sqs:ChangeMessageVisibility','sqs:GetQueueAttributes'],resources:[arn(status)]}));
+  }
   const add=(sid:string,actions:string[],resources:string[],conditions?:Record<string,unknown>)=>deploy.addToPolicy(new iam.PolicyStatement({sid,actions,resources,conditions:conditions as any}));
   const clusterArn=`${ecs}:cluster/${cluster}`,serviceArn=`${ecs}:service/${cluster}/${service}`;
   const families=[`${ecs}:task-definition/${service}:*`,`${ecs}:task-definition/${schemaFamily}:*`];

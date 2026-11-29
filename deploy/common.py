@@ -30,8 +30,9 @@ def aws(*args):
 def guard():
     if not re.fullmatch(r'\d{12}',ACCOUNT):fail('Invalid account')
     if not re.fullmatch(r'[a-z]{2}-[a-z]+-\d+',REGION):fail('Invalid region')
-    if CFG.get('publicIngressEnabled') is not False or CFG.get('sqsEnabled') is not False:
-        fail('Phase 1 public ingress and SQS application integration must stay disabled')
+    if CFG.get('publicIngressEnabled') is not False:
+        fail('Gaia public ingress must remain disabled')
+    messaging_env()
     if aws('sts','get-caller-identity').get('Account')!=ACCOUNT:fail('Wrong AWS account')
     if os.getenv('PUBLIC_INGRESS_ENABLED','false')!='false':fail('Gaia public routing disabled for Phase 1')
 def image():
@@ -51,12 +52,22 @@ def ghcr():
         fail('GHCR secret ARN region/account mismatch')
     return arn
 def register(obj):return aws('ecs','register-task-definition','--cli-input-json',json.dumps(obj))['taskDefinition']['taskDefinitionArn']
+def messaging_env():
+    enabled=os.getenv('SQS_ENABLED','') or 'false'
+    submit=os.getenv('SQS_SUBMISSION_ENABLED','') or 'false'
+    if enabled not in ('true','false') or submit not in ('true','false'):fail('Invalid SQS feature flag')
+    if submit=='true' and enabled!='true':fail('SQS submission requires SQS_ENABLED')
+    if enabled=='true' and CFG.get('sqsEnabled') is not True:fail('SQS not allowed by deployment contract')
+    prefix=f'https://sqs.{REGION}.amazonaws.com/{ACCOUNT}/'
+    return {'AWS_REGION':REGION,'SQS_ENABLED':enabled,'SQS_SUBMISSION_ENABLED':submit,
+       'SQS_QUEUE_URL':prefix+CFG['jobsQueueName'],'AI_STATUS_QUEUE_URL':prefix+CFG['statusQueueName'],'AI_DOCUMENT_BUCKET':os.getenv('AI_DOCUMENT_BUCKET','')}
 def container(image_ref,command,user,secret_arn,kind):
     is_app=kind=='api';port=str(CFG['port'])
     env={'NODE_ENV':'production','PORT':port,'DB_HOST':DB_HOST,'DB_PORT':'5432','DB_NAME':DB,'DB_USER':user,
        'DB_VERIFICATION_ROLE':'app' if user==APP_USER else 'migrator',
        'DB_VERIFICATION_STAGE':os.getenv('DB_VERIFICATION_STAGE','pre'),
        'JWT_EXPIRES_IN':os.getenv('JWT_EXPIRES_IN','1d'),'CORS_ALLOWED_ORIGINS':os.getenv('CORS_ALLOWED_ORIGINS','')}
+    if is_app:env.update(messaging_env())
     if not is_app and os.getenv('GAIA_BASELINE_ACTION') in ('check','apply'):
       env['GAIA_BASELINE_ACTION']=os.environ['GAIA_BASELINE_ACTION']
       if os.getenv('GAIA_BASELINE_ACTION')=='apply':env['GAIA_BASELINE_APPROVED']=os.getenv('GAIA_BASELINE_APPROVED','')

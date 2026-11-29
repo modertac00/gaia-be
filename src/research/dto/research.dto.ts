@@ -12,7 +12,7 @@ import {
 } from 'class-validator'
 import { Type } from 'class-transformer'
 
-const researchTypes = ['market', 'regulation', 'competitor', 'customer-problem']
+const researchTypes = ['market', 'regulation', 'competitor', 'customer-problem', 'academic', 'business', 'sustainability']
 const researchStatuses = [
   'requested',
   'queued',
