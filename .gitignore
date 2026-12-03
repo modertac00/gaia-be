@@ -4,4 +4,4 @@ dist
 .env
 .tmp
 dist-deploy/
-storage
+/storage
