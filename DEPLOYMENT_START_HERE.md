@@ -1,3 +1,5 @@
+> **Public API routing update:** [Gaia public API activation runbook](docs/GAIA_PUBLIC_API_ROUTING.md) supersedes historical private-only and no-route notes. Routing remains opt-in through the protected production variable.
+
 > **Phase 2 update:** See [Gaia SQS integration and rollout](docs/GAIA_SQS_INTEGRATION.md) for the new opt-in messaging implementation and validation gates. Historical Phase 1 notes below are not the current messaging contract.
 
 > **OIDC bootstrap prerequisite:** If `configure-aws-credentials` repeatedly retries on the infrastructure job, follow [docs/OIDC_IMMUTABLE_SUBJECT_AND_BOOTSTRAP.md](docs/OIDC_IMMUTABLE_SUBJECT_AND_BOOTSTRAP.md). The GitHub workflow cannot repair its own role trust.
@@ -20,7 +22,7 @@ This package uses the same **CDK bootstrap/foundation**, immutable GHCR image, G
 ## Workflows
 - **01 · INFRA** `infrastructure.yml` default diff; explicit FOUNDATION to deploy Gaia CDK foundation. Never provisions shared cluster or gateway.
 - **01B · DB** `verify-gaia-db.yml` connects via private ECS jobs with both EXISTING users, no DB provisioning.
-- **02 · RELEASE** `deploy-production.yml` single ARM64 image digest, database preflight, migration plan, conditional RDS snapshot, one-off migration, post-check and ECS service deployment, no route.
+- **02 · RELEASE** `deploy-production.yml` single ARM64 image digest, database preflight, migration plan, conditional RDS snapshot, one-off migration, post-check and ECS service deployment with approved routing opt-in.
 - **04 · RECOVERY** `recovery-gaia.yml` restores approved Gaia task revision only. Note: rolling back application revision **does not roll back database migrations**.
 - **PR** `pr-check.yml` compile/validate deployment and CDK.
 

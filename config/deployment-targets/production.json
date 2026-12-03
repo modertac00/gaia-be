@@ -24,7 +24,7 @@
   "logGroup": "${CLOUDWATCH_LOG_GROUP}",
   "alarmPrefix": "${CLOUDWATCH_ALARM_PREFIX}",
   "port": 3001,
-  "publicIngressEnabled": false,
+  "publicIngressEnabled": true,
   "sqsEnabled": true,
   "jobsQueueName": "moderta-prod-ai-jobs",
   "statusQueueName": "moderta-prod-ai-status"

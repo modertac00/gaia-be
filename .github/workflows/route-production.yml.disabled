@@ -1,3 +1,2 @@
-# INTENTIONALLY DISABLED. No domain assigned. No Traefik changes in Phase 1.
-# Phase 2 must follow the approved Moderta gateway routing contract,
-# separate review/approval, TLS verification, and routing rollback.
+# No independent routing workflow. The protected Gaia release owns ECS task labels.
+# Set production PUBLIC_INGRESS_ENABLED=true and release; false opts out.

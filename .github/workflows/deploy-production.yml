@@ -1,4 +1,4 @@
-name: '02 · RELEASE / Gaia ECS (private, no route)'
+name: '02 · RELEASE / Gaia ECS'
 on:
   workflow_dispatch:
     inputs:
@@ -38,6 +38,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run build && npm run build:deploy
+      - run: node --test test/http/*.test.cjs
       - run: npm run test:migrations && npm run test:messaging
       - run: python3 -m unittest discover -s test/deploy -p 'test_*.py'
       - run: python3 -m compileall -q deploy
@@ -117,7 +118,7 @@ jobs:
       RDS_INSTANCE_IDENTIFIER: ${{ vars.RDS_INSTANCE_IDENTIFIER }}
       RDS_SECURITY_GROUP_ID: ${{ vars.RDS_SECURITY_GROUP_ID }}
       IMAGE_REF: ${{ needs.build.outputs.image_ref }}
-      PUBLIC_INGRESS_ENABLED: 'false'
+      PUBLIC_INGRESS_ENABLED: ${{ vars.PUBLIC_INGRESS_ENABLED }}
     permissions:
       contents: read
       id-token: write
@@ -163,10 +164,10 @@ jobs:
         run: |
           SCHEMA_ACTION=post-app python3 deploy/schema_task.py
           SCHEMA_ACTION=post-migrator python3 deploy/schema_task.py
-      - name: Deploy Gaia only (private EC2 bridge)
+      - name: Deploy Gaia only (EC2 bridge, approved route opt-in)
         env:
           RELEASE_APPROVED: 'true'
         run: python3 deploy/release.py
       - name: Summary
         run: |
-          echo 'Gaia ECS private release complete; no Traefik/DNS or queue provisioning performed.' >> "$GITHUB_STEP_SUMMARY"
+          echo "Gaia ECS release complete; public route opt-in: ${PUBLIC_INGRESS_ENABLED:-false}. No gateway/DNS or queue provisioning performed." >> "$GITHUB_STEP_SUMMARY"

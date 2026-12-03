@@ -4,6 +4,7 @@ ECS retrieves secret values; this module never retrieves them.
 import json,os,re,subprocess,time
 from pathlib import Path
 from resources import container_resources
+from routing import routing_labels, http_environment
 ROOT=Path(__file__).resolve().parents[1]
 def fail(message):raise RuntimeError('GAIA_BLOCKED: '+message)
 def load_config():
@@ -30,11 +31,10 @@ def aws(*args):
 def guard():
     if not re.fullmatch(r'\d{12}',ACCOUNT):fail('Invalid account')
     if not re.fullmatch(r'[a-z]{2}-[a-z]+-\d+',REGION):fail('Invalid region')
-    if CFG.get('publicIngressEnabled') is not False:
-        fail('Gaia public ingress must remain disabled')
+    routing_labels(CFG)
+    http_environment()
     messaging_env()
     if aws('sts','get-caller-identity').get('Account')!=ACCOUNT:fail('Wrong AWS account')
-    if os.getenv('PUBLIC_INGRESS_ENABLED','false')!='false':fail('Gaia public routing disabled for Phase 1')
 def image():
     s=os.getenv('IMAGE_REF','')
     if not re.fullmatch(r'ghcr\.io/[a-z0-9_.-]+/[a-z0-9_.-]+@sha256:[a-f0-9]{64}',s):fail('Immutable GHCR digest required')
@@ -66,8 +66,10 @@ def container(image_ref,command,user,secret_arn,kind):
     env={'NODE_ENV':'production','PORT':port,'DB_HOST':DB_HOST,'DB_PORT':'5432','DB_NAME':DB,'DB_USER':user,
        'DB_VERIFICATION_ROLE':'app' if user==APP_USER else 'migrator',
        'DB_VERIFICATION_STAGE':os.getenv('DB_VERIFICATION_STAGE','pre'),
-       'JWT_EXPIRES_IN':os.getenv('JWT_EXPIRES_IN','1d'),'CORS_ALLOWED_ORIGINS':os.getenv('CORS_ALLOWED_ORIGINS','')}
-    if is_app:env.update(messaging_env())
+       'JWT_EXPIRES_IN':os.getenv('JWT_EXPIRES_IN','1d')}
+    if is_app:
+      env.update(messaging_env())
+      env.update(http_environment())
     if not is_app and os.getenv('GAIA_BASELINE_ACTION') in ('check','apply'):
       env['GAIA_BASELINE_ACTION']=os.environ['GAIA_BASELINE_ACTION']
       if os.getenv('GAIA_BASELINE_ACTION')=='apply':env['GAIA_BASELINE_APPROVED']=os.getenv('GAIA_BASELINE_APPROVED','')
@@ -79,6 +81,7 @@ def container(image_ref,command,user,secret_arn,kind):
       'repositoryCredentials':{'credentialsParameter':ghcr()},'environment':[{'name':k,'value':v} for k,v in env.items()],
       'secrets':secrets,'command':command,'logConfiguration':{'logDriver':'awslogs','options':{'awslogs-group':LOG,'awslogs-region':REGION,'awslogs-stream-prefix':kind}}}
     if is_app:
+      d['dockerLabels']=routing_labels(CFG)
       d['portMappings']=[{'containerPort':int(port),'hostPort':0,'protocol':'tcp'}]
       d['healthCheck']={'command':['CMD-SHELL',f'node -e "require(\'http\').get(\'http://127.0.0.1:{port}/ready\',r=>process.exit(r.statusCode===200?0:1)).on(\'error\',()=>process.exit(1))"'], 'interval':30,'timeout':5,'retries':3,'startPeriod':60}
     return d

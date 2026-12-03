@@ -8,7 +8,7 @@ class ContractTests(unittest.TestCase):
   self.assertEqual(cfg['dbAppPasswordSecretArn'],'${DB_APP_PASSWORD_SECRET_ARN}')
   self.assertEqual(cfg['dbMigratorPasswordSecretArn'],'${DB_MIGRATION_PASSWORD_SECRET_ARN}')
   self.assertEqual(cfg['account'],'${AWS_ACCOUNT_ID}')
-  self.assertFalse(cfg['publicIngressEnabled'])
+  self.assertTrue(cfg['publicIngressEnabled'])
   self.assertTrue(cfg['sqsEnabled'])
   self.assertEqual(cfg['jobsQueueName'],'moderta-prod-ai-jobs')
   self.assertEqual(cfg['statusQueueName'],'moderta-prod-ai-status')

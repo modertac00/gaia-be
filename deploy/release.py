@@ -1,4 +1,4 @@
-"""Gaia ECS EC2 bridge rollout with digest, private-only initial deploy, ECS circuit breaker."""
+"""Gaia ECS EC2 bridge rollout with digest, approved route opt-in, ECS circuit breaker."""
 import os
 from common import aws,fail,guard,image,secret,register,task,container,service,wait_healthy,CLUSTER,SERVICE,FAMILY,APP_USER
 from preflight import main as preflight,check_rollout_capacity

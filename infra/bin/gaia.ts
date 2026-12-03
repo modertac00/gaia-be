@@ -5,7 +5,7 @@ import {loadConfig,str} from '../lib/config';
 const cfg=loadConfig(),app=new App(),account=str(cfg,'account'),region=str(cfg,'region');
 if((process.env.CDK_DEFAULT_ACCOUNT||process.env.AWS_ACCOUNT_ID)!==account ||
    (process.env.CDK_DEFAULT_REGION||process.env.AWS_REGION)!==region)throw Error('AWS account/region differ from deployment contract');
-if(cfg.publicIngressEnabled!==false)throw Error('Gaia public ingress must remain disabled');
+if(typeof cfg.publicIngressEnabled!=='boolean')throw Error('Gaia ingress approval must be boolean');
 const selection=process.env.GAIA_STACK_SELECTION,repo=process.env.GAIA_GITHUB_REPOSITORY;
 if(!/^[\w.-]+\/[\w.-]+$/.test(repo||'')||repo?.includes('*'))throw Error('Exact owner/repository required');
 const ownerId=process.env.GAIA_GITHUB_OWNER_ID,repoId=process.env.GAIA_GITHUB_REPOSITORY_ID;
