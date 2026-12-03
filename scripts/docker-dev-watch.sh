@@ -14,7 +14,7 @@ checksum() {
 }
 
 npm run db:migrate
-npm run db:seed:init
+npm run db:migrate:up
 
 npm run start:dev &
 app_pid="$!"

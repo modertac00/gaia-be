@@ -10,3 +10,14 @@ Append new decisions at the bottom: date, decision, why, consequences.
 ## 2026-10-15 — Legacy compatibility endpoints
 - **Decision:** `GET /init`, `GET/POST /research-documents` remain as a bridge over `app_init_data` until gaia-fe uses `/research` APIs (see `docs/gaia-db-plan.md`).
 - **Consequences:** Do not add features to them.
+
+## 2026-10-26 — Supabase auth proxied by the backend
+- **Decision:** Supabase is the identity provider, proxied by gaia-be (`/auth/*`). Roles are stored in `app_metadata.gaia` (`{ roles, abilities? }`), never in `user_metadata` (user-editable). The Supabase project is shared with the ESM product, so login and the global guard reject (403) any user without `app_metadata.gaia`. Signup creates the user through the admin API with `email_confirm: true` and the default role, then signs in. Abilities will be derived from roles through `RoleAbilityRegistry` (empty today; `@RequireAbilities`/guard planned). Google/OAuth is deferred (`GAIA_OAUTH_PROVIDERS` reserved; invite-only intent). Responses use a universal envelope (`ApiSuccessResponse`/`ApiErrorResponse`) via a global interceptor and filter. Env is Zod-validated at boot with typed `registerAs` namespaces (`app`, `supabase`, `database`).
+- **Why:** One user store for the org, no password handling in gaia-be, role data the client cannot tamper with, and a single response shape for gaia-fe.
+- **Consequences:** Legacy local JWT/bcrypt auth, `app_users` repository and `JWT_*` env removed from the app (legacy scripts and SQL migrations remain until retired). Tests (Jest) and a profile table/migration are deferred. `@moderta/api-contracts` must be published at the version in `package.json` before `npm ci`/Docker builds work.
+
+## 2026-10-27 - Response envelope redesign
+- **Decision:** Success is `{ success, data, meta: { requestId } }`; lists are `data: items[]` with `meta: { requestId, limit, nextCursor }`; errors are `{ success: false, error: { code, message, details? }, meta: { requestId } }`. `statusCode`, `message`, `timestamp` and `path` are gone from bodies. A `RequestIdMiddleware` (registered in `CommonModule`, before guards) sets `request.requestId` and the `x-request-id` header (CORS exposes it). Error `code`s come from the contract `API_ERROR_CODE` (derived from the HTTP status) and services can throw `ApiException` with a domain code. Validation failures are `VALIDATION_FAILED` with `details.fields` (nested, mirroring the request). Lists use an explicit `ListResult` (`paginated()`), extra meta uses `WithMeta`; no sniffing of returned objects.
+- **Why:** A machine-readable error code and a correlatable request id for gaia-fe and support; pagination metadata separated from the data array.
+- **Consequences:** gaia-fe must read `data`/`meta`/`error.code`. `@ResponseMessage` was removed. The old `errors` object is now `details.fields`, still nested like the request.
+

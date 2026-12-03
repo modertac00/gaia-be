@@ -1,25 +1,33 @@
-import { Global, Module } from '@nestjs/common'
-import { ConfigService } from '@nestjs/config'
-import { Pool } from 'pg'
-import { DATABASE_POOL } from './database.tokens'
+import { TRANSACTION_RUNNER } from '@/common/database/transaction-runner'
+import { SequelizeTransactionRunner } from '@/database/sequelize-transaction-runner'
+import { Global, Logger, Module } from '@nestjs/common'
+import { type ConfigType } from '@nestjs/config'
+import { SequelizeModule } from '@nestjs/sequelize'
+import { appConfig, databaseConfig } from '@/config'
+
+const logger = new Logger('Sequelize')
 
 @Global()
 @Module({
-  providers: [
-    {
-      provide: DATABASE_POOL,
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => {
-        const connectionString = configService.get<string>('DATABASE_URL')
-
-        if (!connectionString) {
-          throw new Error('DATABASE_URL is required')
-        }
-
-        return new Pool({ connectionString, connectionTimeoutMillis: 10000, statement_timeout: 30000 })
-      },
-    },
+  imports: [
+    SequelizeModule.forRootAsync({
+      inject: [databaseConfig.KEY, appConfig.KEY],
+      useFactory: (db: ConfigType<typeof databaseConfig>, app: ConfigType<typeof appConfig>) => ({
+        dialect: db.dialect,
+        host: db.host,
+        port: db.port,
+        username: db.username,
+        password: db.password,
+        database: db.database,
+        autoLoadModels: true,
+        synchronize: true, // schema changes only via migrations in prod(npm run db:migrate:up)
+        pool: { max: 10, acquire: 30_000 },
+        dialectOptions: { idle_in_transaction_session_timeout: 30_000, lock_timeout: 15_000 },
+        logging: app.isDevelopment ? (sql: string) => logger.debug(sql) : false,
+      }),
+    }),
   ],
-  exports: [DATABASE_POOL],
+  providers: [{ provide: TRANSACTION_RUNNER, useClass: SequelizeTransactionRunner }],
+  exports: [TRANSACTION_RUNNER],
 })
-export class DatabaseModule {}
+export class DatabaseModule { }
