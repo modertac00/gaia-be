@@ -46,7 +46,9 @@ export class AiRuns {
         },
         options,
       )
-      this.notify({ taskId: task.taskId, kind: task.kind, researchId, status: AI_RUN_STATUS.QUEUED, error: null })
+      const notify = () => this.notify({ taskId: task.taskId, kind: task.kind, researchId, status: AI_RUN_STATUS.QUEUED, error: null })
+      if (options.transaction) options.transaction.afterCommit(notify)
+      else notify()
     } catch (error) {
       if (options.transaction) throw error
       this.logFailure(task.taskId, error)

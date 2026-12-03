@@ -1,22 +1,8 @@
 import { Pool } from 'pg'
-
-/** Legacy scripts. Prefers the DB_* variables (no URL encoding pitfalls); DATABASE_URL is a fallback. */
+import { databaseOptions } from '../src/config/database-options'
+/** Separate process only. Never imported by the running Nest application. */
 export function createPool() {
-  const { DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD, DB_NAME, DATABASE_URL } = process.env
-
-  if (DB_HOST && DB_USERNAME && DB_NAME) {
-    return new Pool({
-      host: DB_HOST,
-      port: DB_PORT ? Number(DB_PORT) : 5432,
-      user: DB_USERNAME,
-      password: DB_PASSWORD,
-      database: DB_NAME,
-    })
-  }
-
-  if (!DATABASE_URL) {
-    throw new Error('DB_HOST, DB_USERNAME and DB_NAME (or DATABASE_URL) are required')
-  }
-
-  return new Pool({ connectionString: DATABASE_URL })
+  const db = databaseOptions()
+  return new Pool({ host: db.host, port: db.port, user: db.username, password: db.password,
+    database: db.database, ssl: db.ssl, max: 2, connectionTimeoutMillis: 10000, statement_timeout: 120000 })
 }

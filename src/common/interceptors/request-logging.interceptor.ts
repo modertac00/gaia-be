@@ -26,7 +26,7 @@ export class RequestLoggingInterceptor implements NestInterceptor {
 
     const logRequest = (statusCode: number) => {
       const requestId = ensureRequestId(request, response)
-      const line = `${request.method} ${request.originalUrl} ${statusCode} ${Date.now() - startedAt}ms ${requestId}`
+      const line = `${request.method} ${request.originalUrl.split('?')[0]} ${statusCode} ${Date.now() - startedAt}ms ${requestId}`
       if (statusCode >= HttpStatus.BAD_REQUEST) this.logger.warn(line, CONTEXT)
       else this.logger.log(line, CONTEXT)
     }

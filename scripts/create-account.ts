@@ -1,42 +1,13 @@
-import { hash } from 'bcryptjs'
-import { createPool } from './db'
-
-async function createAccount() {
-  const email = process.env.ACCOUNT_EMAIL
-  const password = process.env.ACCOUNT_PASSWORD
-  const name = process.env.ACCOUNT_NAME ?? 'Gaia Admin'
-
-  if (!email || !password) {
-    throw new Error('ACCOUNT_EMAIL and ACCOUNT_PASSWORD are required')
-  }
-
-  if (password.length < 8) {
-    throw new Error('ACCOUNT_PASSWORD must be at least 8 characters')
-  }
-
-  const pool = createPool()
-
-  try {
-    const existing = await pool.query<{ count: string }>('select count(*) from app_users')
-
-    if (Number(existing.rows[0]?.count ?? 0) > 0) {
-      throw new Error('Account already exists. Gaia is configured for exactly one account.')
-    }
-
-    const passwordHash = await hash(password, 12)
-
-    await pool.query(
-      `
-        insert into app_users (email, name, password_hash)
-        values ($1, $2, $3)
-      `,
-      [email, name, passwordHash],
-    )
-
-    console.log(`Created Gaia account for ${email}`)
-  } finally {
-    await pool.end()
-  }
+import { createClient } from '@supabase/supabase-js'
+import { DEFAULT_GAIA_ROLE, GAIA_APP_METADATA_KEY } from '@moderta/api-contracts/gaia'
+async function main() {
+  const {SUPABASE_URL:url,SUPABASE_SERVICE_ROLE_KEY:key,ACCOUNT_EMAIL:email,ACCOUNT_PASSWORD:password,ACCOUNT_NAME:name}=process.env
+  if(!url || !key || !email || !password || password.length<12) throw Error('Supabase URL/key, account email and a strong password are required')
+  if(!url.startsWith('https://')) throw Error('Supabase HTTPS required')
+  const client=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}})
+  // Never silently adopt an existing shared-tenant identity or overwrite roles/passwords.
+  const {error}=await client.auth.admin.createUser({email,password,email_confirm:true,user_metadata:{name:name||'Gaia User'},app_metadata:{[GAIA_APP_METADATA_KEY]:{roles:[DEFAULT_GAIA_ROLE]}}})
+  if(error) throw Error(`Provisioning failed (${error.code||error.status||'unknown'}); existing users require explicit identity review`)
+  console.log('Supabase account provisioned; verify Gaia access and ownership separately')
 }
-
-void createAccount()
+main().catch(e=>{console.error(e.message);process.exitCode=1})

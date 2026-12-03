@@ -1,48 +1,30 @@
 import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common'
-import {
-  AI_MESSAGE_TYPE,
-  AI_QUEUE_CHANNEL,
-  AI_RUN_STATUS,
-  AI_SERVICE_UNAVAILABLE_MESSAGE,
-  type AiRunRef,
-  type AiTaskPayload,
-  aiTaskPayloadSchema,
-} from '@moderta/api-contracts/gaia'
-import type { MessageBus } from '@moderta/api-contracts/queue'
+import { AI_RUN_STATUS, AI_SERVICE_UNAVAILABLE_MESSAGE, type AiRunRef, type AiTaskPayload, aiTaskPayloadSchema } from '@moderta/api-contracts/gaia'
 import type { RepositoryOptions } from '@/common/database/repository-options'
+import { TRANSACTION_RUNNER, type TransactionRunner } from '@/common/database/transaction-runner'
 import { AppLogger } from '@/log'
 import { AiRuns } from '@/ai/runs/ai-runs.service'
 import { KINDS_WITHOUT_RESEARCH } from '@/ai/runs/run-resources'
-import { MESSAGE_BUS } from '@/queue/queue.constants'
-
-const CONTEXT = 'AiTasks'
+import { AiOutbox } from '@/ai/ai-outbox.service'
 
 @Injectable()
 export class AiTasks {
-  constructor(
-    @Inject(MESSAGE_BUS) private readonly bus: MessageBus,
-    @Inject(AppLogger) private readonly logger: AppLogger,
-    @Inject(AiRuns) private readonly runs: AiRuns,
-  ) { }
-
-  async send(task: AiTaskPayload, researchId?: string, options: RepositoryOptions = {}): Promise<AiRunRef> {
-    const payload = aiTaskPayloadSchema.parse(task)
-
-    try {
-      await this.bus.publish(AI_QUEUE_CHANNEL.TASKS, { type: AI_MESSAGE_TYPE.TASK_REQUESTED, correlationId: payload.taskId, payload })
-    } catch (error) {
-      throw new ServiceUnavailableException(AI_SERVICE_UNAVAILABLE_MESSAGE, { cause: error })
+  constructor(@Inject(AiOutbox) private readonly outbox: AiOutbox, @Inject(AppLogger) private readonly logger: AppLogger,
+    @Inject(AiRuns) private readonly runs: AiRuns, @Inject(TRANSACTION_RUNNER) private readonly transactions: TransactionRunner) {}
+  async send(task: AiTaskPayload,researchId?:string,options:RepositoryOptions={}):Promise<AiRunRef> {
+    if(process.env.NODE_ENV==='production' && process.env.SQS_SUBMISSION_ENABLED!=='true') throw new ServiceUnavailableException(AI_SERVICE_UNAVAILABLE_MESSAGE)
+    const payload=aiTaskPayloadSchema.parse(task)
+    const persist=async (opts:RepositoryOptions) => {
+      if(!opts.transaction) throw Error('Outbox requires a transaction')
+      if(!KINDS_WITHOUT_RESEARCH.has(payload.kind)) {
+        const id=researchId??('researchId' in payload.input?payload.input.researchId:undefined)
+        if(id) await this.runs.recordQueued(id,payload,opts)
+        else this.logger.warn(`AI task ${payload.taskId} has no researchId`,'AiTasks')
+      }
+      await this.outbox.enqueue(payload,opts.transaction)
     }
-
-    if (KINDS_WITHOUT_RESEARCH.has(payload.kind)) return { id: payload.taskId, kind: payload.kind, status: AI_RUN_STATUS.QUEUED }
-
-    const runResearchId = researchId ?? ('researchId' in payload.input ? payload.input.researchId : undefined)
-    if (runResearchId) {
-      await this.runs.recordQueued(runResearchId, payload, options)
-    } else {
-      this.logger.warn(`AI task ${payload.taskId} (${payload.kind}) was not logged: no researchId`, CONTEXT)
-    }
-
-    return { id: payload.taskId, kind: payload.kind, status: AI_RUN_STATUS.QUEUED }
+    if(options.transaction) await persist(options)
+    else await this.transactions.run(persist)
+    return {id:payload.taskId,kind:payload.kind,status:AI_RUN_STATUS.QUEUED}
   }
 }

@@ -1,0 +1,2 @@
+# No independent routing workflow. The protected Gaia release owns ECS task labels.
+# Set production PUBLIC_INGRESS_ENABLED=true and release; false opts out.
