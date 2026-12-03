@@ -3,7 +3,9 @@ import { SequelizeTransactionRunner } from '@/database/sequelize-transaction-run
 import { Global, Logger, Module } from '@nestjs/common'
 import { type ConfigType } from '@nestjs/config'
 import { SequelizeModule } from '@nestjs/sequelize'
+import { Pool } from 'pg'
 import { appConfig, databaseConfig } from '@/config'
+import { DATABASE_POOL } from '@/database/database.tokens'
 
 const logger = new Logger('Sequelize')
 
@@ -27,7 +29,25 @@ const logger = new Logger('Sequelize')
       }),
     }),
   ],
-  providers: [{ provide: TRANSACTION_RUNNER, useClass: SequelizeTransactionRunner }],
-  exports: [TRANSACTION_RUNNER],
+  providers: [
+    { provide: TRANSACTION_RUNNER, useClass: SequelizeTransactionRunner },
+    {
+      // Raw pg pool used by the messaging outbox (advisory locks / FOR UPDATE), separate from Sequelize's pool.
+      provide: DATABASE_POOL,
+      inject: [databaseConfig.KEY],
+      useFactory: (db: ConfigType<typeof databaseConfig>) =>
+        new Pool({
+          host: db.host,
+          port: db.port,
+          user: db.username,
+          password: db.password,
+          database: db.database,
+          max: 5,
+          connectionTimeoutMillis: 10_000,
+          statement_timeout: 30_000,
+        }),
+    },
+  ],
+  exports: [TRANSACTION_RUNNER, DATABASE_POOL],
 })
 export class DatabaseModule { }

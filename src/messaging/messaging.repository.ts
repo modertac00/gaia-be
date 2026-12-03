@@ -2,11 +2,12 @@ import { BadRequestException, ConflictException, Inject, Injectable, NotFoundExc
 import { createHash, randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { DATABASE_POOL } from '../database/database.tokens';
-import type { PublicUser } from '../users/user.types';
+import type { AuthenticatedUser } from '@/common/auth/interface/authenticated-user';
 import { array, generatedKinds, id, Json, object, record, RequestKind, requestEnvelope, requestKinds, requireValue, Status, text, validateInput } from './contracts';
 import { messagingConfig } from './config';
 import { validateDocumentLocation } from './document';
 type DB = PoolClient;
+type PublicUser = Pick<AuthenticatedUser, 'id' | 'name'>;
 function canonical(v: unknown): string {
     if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
     if (object(v)) return '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canonical(v[k])).join(',') + '}';

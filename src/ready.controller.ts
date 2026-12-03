@@ -1,7 +1,7 @@
 import { Controller, Get, Inject, ServiceUnavailableException } from '@nestjs/common'
 import { Pool } from 'pg'
 import { MessagingWorker } from './messaging/messaging.worker'
-import { DATABASE_POOL } from './database/database.tokens'
+import { DATABASE_POOL } from '@/database/database.tokens'
 
 @Controller('ready')
 export class ReadyController {
