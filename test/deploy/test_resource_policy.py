@@ -90,7 +90,6 @@ class ResourcePolicyTests(unittest.TestCase):
                   if isinstance(text, str) and text.startswith('${')}
         values['AWS_ACCOUNT_ID'] = '123456789012'
         values['AWS_REGION'] = 'ap-south-1'
-        values['SUPABASE_URL'] = 'https://example.supabase.co'
         with patch.dict(os.environ, values):
             import common
             importlib.reload(common)

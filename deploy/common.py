@@ -44,8 +44,11 @@ def secret(name):
     secret_key={'db-app-password':'dbAppPasswordSecretArn','db-migrator-password':'dbMigratorPasswordSecretArn','supabase-anon':'supabaseAnonSecretArn','supabase-service':'supabaseServiceSecretArn'}.get(name)
     if not secret_key:fail('Unknown secret logical name: '+name)
     arn=CFG[secret_key]
-    if not arn.startswith(f'arn:aws:secretsmanager:{REGION}:{ACCOUNT}:secret:'):
+    prefix=f'arn:aws:secretsmanager:{REGION}:{ACCOUNT}:secret:'
+    if not isinstance(arn,str) or not arn.startswith(prefix):
         fail('Secret ARN region/account mismatch for '+name)
+    if name in ('supabase-anon','supabase-service') and not re.fullmatch(r'[A-Za-z0-9/_+=.@-]+-[A-Za-z0-9]{6}',arn[len(prefix):]):
+        fail('Supabase secret must be a base Secrets Manager ARN for '+name)
     return arn
 def ghcr():
     arn=CFG['ghcrSecretArn']
@@ -74,10 +77,13 @@ def container(image_ref,command,user,secret_arn,kind):
       env.update(http_environment())
     secrets=[{'name':'DB_PASSWORD','valueFrom':secret_arn}]
     if is_app:
-      secrets += [{'name':'SUPABASE_ANON_KEY','valueFrom':secret('supabase-anon')},{'name':'SUPABASE_SERVICE_ROLE_KEY','valueFrom':secret('supabase-service')}]
-      url=os.getenv('SUPABASE_URL','')
-      if not re.fullmatch(r'https://[A-Za-z0-9.-]+',url):fail('Valid HTTPS SUPABASE_URL required')
-      env['SUPABASE_URL']=url
+      config_arn=secret('supabase-anon')
+      admin_arn=secret('supabase-service')
+      secrets += [
+        {'name':'SUPABASE_URL','valueFrom':f'{config_arn}:SUPABASE_URL::'},
+        {'name':'SUPABASE_ANON_KEY','valueFrom':f'{config_arn}:SUPABASE_ANON_KEY::'},
+        {'name':'SUPABASE_SERVICE_ROLE_KEY','valueFrom':f'{admin_arn}:SUPABASE_SERVICE_ROLE_KEY::'},
+      ]
       env['PUBLIC_SIGNUP_ENABLED']=os.getenv('PUBLIC_SIGNUP_ENABLED','') or 'false'
       if env['PUBLIC_SIGNUP_ENABLED'] not in ('true','false'):fail('Invalid signup flag')
     resources=container_resources(kind)

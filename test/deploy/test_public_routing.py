@@ -20,7 +20,7 @@ class RoutingTests(unittest.TestCase):
                 self.assertEqual(routing_labels(self.cfg), {'traefik.enable': 'false'})
 
     def test_approved_route_contract(self):
-        with patch.dict(os.environ, PUBLIC_INGRESS_ENABLED='true', SUPABASE_URL='https://example.supabase.co'):
+        with patch.dict(os.environ, PUBLIC_INGRESS_ENABLED='true'):
             labels = routing_labels(self.cfg)
         self.assertEqual(labels, {
             'traefik.enable': 'true',
@@ -36,7 +36,7 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(http_environment(), {'API_BASE_PATH': 'api', 'FRONTEND_URL': 'https://research.modertaintelligence.com'})
 
     def test_wrong_target_or_unapproved_route_is_blocked(self):
-        with patch.dict(os.environ, PUBLIC_INGRESS_ENABLED='true', SUPABASE_URL='https://example.supabase.co'):
+        with patch.dict(os.environ, PUBLIC_INGRESS_ENABLED='true'):
             for key, value in [('region','us-east-1'), ('cluster','other'), ('service','gaia-ai'), ('container','gaia-ai'), ('port',3000), ('publicIngressEnabled',False)]:
                 with self.subTest(key=key), self.assertRaises(RuntimeError):
                     routing_labels(dict(self.cfg, **{key:value}))
@@ -46,7 +46,7 @@ class RoutingTests(unittest.TestCase):
     def test_real_container_contract_keeps_schema_private(self):
         raw = json.loads((ROOT / 'config/deployment-targets/production.json').read_text())
         env = {v[2:-1]: 'test-value' for v in raw.values() if isinstance(v,str) and v.startswith('${')}
-        env.update(AWS_REGION='ap-south-1', AWS_ACCOUNT_ID='516900616370', ECS_CLUSTER_NAME=self.cfg['cluster'], ECS_SERVICE_NAME=self.cfg['service'], ECS_CONTAINER_NAME=self.cfg['container'], PUBLIC_INGRESS_ENABLED='true', SUPABASE_URL='https://example.supabase.co')
+        env.update(AWS_REGION='ap-south-1', AWS_ACCOUNT_ID='516900616370', ECS_CLUSTER_NAME=self.cfg['cluster'], ECS_SERVICE_NAME=self.cfg['service'], ECS_CONTAINER_NAME=self.cfg['container'], PUBLIC_INGRESS_ENABLED='true')
         with patch.dict(os.environ, env):
             import common
             importlib.reload(common)
@@ -60,6 +60,7 @@ class RoutingTests(unittest.TestCase):
             self.assertNotIn('dockerLabels', schema)
             self.assertNotIn('portMappings', schema)
             self.assertNotIn('API_BASE_PATH', {x['name'] for x in schema['environment']})
+            self.assertEqual({x['name'] for x in schema['secrets']}, {'DB_PASSWORD'})
             self.assertIn('/ready', api['healthCheck']['command'][1])
 
     def test_release_wires_protected_variable(self):

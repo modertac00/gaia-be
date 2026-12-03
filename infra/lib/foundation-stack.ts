@@ -10,7 +10,12 @@ export class GaiaFoundationStack extends Stack {
   const ecs=`arn:aws:ecs:${region}:${account}`;
   const dbArns=['dbAppPasswordSecretArn','dbMigratorPasswordSecretArn','supabaseAnonSecretArn','supabaseServiceSecretArn'].map(k=>str(props.cfg,k));
   const ghcrSecretArn=str(props.cfg,'ghcrSecretArn');
-  for(const arn of [...dbArns,ghcrSecretArn])if(!arn.startsWith(`arn:aws:secretsmanager:${region}:${account}:secret:`))throw new Error('Secret ARN account/region mismatch');
+  const secretPrefix=`arn:aws:secretsmanager:${region}:${account}:secret:`;
+  for(const arn of [...dbArns,ghcrSecretArn])if(!arn.startsWith(secretPrefix))throw new Error('Secret ARN account/region mismatch');
+  for(const key of ['supabaseAnonSecretArn','supabaseServiceSecretArn']){
+   const arn=str(props.cfg,key);
+   if(!/^[A-Za-z0-9/_+=.@-]+-[A-Za-z0-9]{6}$/.test(arn.slice(secretPrefix.length)))throw new Error(`Supabase secret must be a base ARN: ${key}`);
+  }
   const oidc=iam.OpenIdConnectProvider.fromOpenIdConnectProviderArn(this,'Oidc',`arn:aws:iam::${account}:oidc-provider/token.actions.githubusercontent.com`);
   const deploy=new iam.Role(this,'AppDeployer',{roleName:str(props.cfg,'deployRoleName'),maxSessionDuration:Duration.hours(1),
    assumedBy:new iam.WebIdentityPrincipal(oidc.openIdConnectProviderArn,{StringEquals:{'token.actions.githubusercontent.com:aud':'sts.amazonaws.com','token.actions.githubusercontent.com:sub':props.appSubject}})});
