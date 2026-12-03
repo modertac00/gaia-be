@@ -23,7 +23,8 @@ export function configureHttp(app: INestApplication, env: NodeJS.ProcessEnv = pr
   }
   const allowed = new Set(origins)
   app.enableCors({
-    origin: (origin, callback) => callback(null, origin !== undefined && allowed.has(origin)),
+    origin: (origin: string | undefined, callback: (error: Error | null, allowed?: boolean) => void) =>
+      callback(null, origin !== undefined && allowed.has(origin)),
     methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'Idempotency-Key'],
     credentials: false,
