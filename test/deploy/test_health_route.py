@@ -19,7 +19,7 @@ class GaiaReadinessContractTests(unittest.TestCase):
         self.assertIn('DATABASE_POOL', ready)
         self.assertIn("this.pool.query('SELECT 1')", ready)
         db = (ROOT / 'src/database/database.module.ts').read_text()
-        self.assertIn('exports: [DATABASE_POOL]', db)
+        self.assertRegex(db, r'exports\s*:\s*\[[^\]]*DATABASE_POOL[^\]]*\]')
 
     def test_ecs_probe_targets_registered_readiness_route(self):
         common = (ROOT / 'deploy/common.py').read_text()
@@ -28,7 +28,8 @@ class GaiaReadinessContractTests(unittest.TestCase):
         self.assertIn('HealthController, ReadyController', app)
 
     def test_port_matches_main_default_and_service_settings(self):
-        self.assertIn('process.env.PORT ?? 3001', (ROOT / 'src/main.ts').read_text())
+        self.assertIn('PORT: z.coerce.number().int().min(1).max(65535).default(3001)', (ROOT / 'src/config/env.schema.ts').read_text())
+        self.assertIn('app.listen(config.port)', (ROOT / 'src/main.ts').read_text())
         self.assertIn('"port": 3001', (ROOT / 'config/deployment-targets/production.json').read_text())
 
 
