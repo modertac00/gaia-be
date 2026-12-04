@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   recover:
-    if: inputs.confirmation == 'RECOVER_GAIA_ONLY'
+    if: inputs.confirmation == 'RECOVER_GAIA_ONLY' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 55
     environment: production
