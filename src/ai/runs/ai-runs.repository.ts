@@ -11,12 +11,12 @@ import type { AiRunFilters, AiRunRecord, FinishedAiRun, NewQueuedAiRun } from '@
 export class AiRunsRepository {
   constructor(@InjectModel(AiRunModel) private readonly model: typeof AiRunModel) { }
 
+  /** Inserts the run unless one with the same id already exists (INSERT ... ON CONFLICT DO NOTHING). */
   async createQueued(run: NewQueuedAiRun, options: RepositoryOptions = {}): Promise<void> {
-    await this.model.findOrCreate({
-      where: { id: run.id },
-      defaults: { ...run, status: AI_RUN_STATUS.QUEUED, error: null, output: null, startedAt: new Date(), finishedAt: null },
-      transaction: options.transaction,
-    })
+    await this.model.bulkCreate(
+      [{ ...run, status: AI_RUN_STATUS.QUEUED, error: null, output: null, startedAt: new Date(), finishedAt: null }],
+      { ignoreDuplicates: true, transaction: options.transaction },
+    )
   }
 
 
