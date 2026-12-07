@@ -26,6 +26,11 @@ Target ORM is **Sequelize** via `@nestjs/sequelize` + `sequelize-typescript`. Ex
 - Every query on user-owned data includes the ownership predicate (`ownerId: user.id`, or join through the owning parent). See `security-rules.md`.
 - Select only needed attributes for list endpoints; avoid N+1 with `include` or batched queries.
 - Raw SQL (`sequelize.query`) only when the ORM cannot express it; use replacements/bind params, never string interpolation.
+- Never use `Model.findOrCreate`. On PostgreSQL it runs its insert inside a `pg_temp` function, which needs the `TEMPORARY` privilege on the database. Production's `gaia_app` user does not have it, so the call fails there with `permission denied to create temporary tables` while working locally. Use instead:
+  - insert if missing: `bulkCreate([row], { ignoreDuplicates: true, transaction })` (`INSERT ... ON CONFLICT DO NOTHING`);
+  - insert or update: `upsert(row, { transaction })`;
+  - when the id is new (for example `randomUUID()`): plain `create(row, { transaction })`.
+  ESLint enforces this (`no-restricted-syntax` in `eslint.config.mjs`); do not disable the rule.
 - Cursor pagination: order by `(created_at DESC, id DESC)`, fetch `limit + 1`, return `nextCursor` from the last item.
 
 ## Transactions

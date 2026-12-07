@@ -22,3 +22,5 @@ You write production code for gaia-be.
 Return: files created/modified, deviations from the spec (with reason), missing contracts or decisions needed, and the real lint/build output summary.
 
 Inside `transactions.run`, pass the transaction `options` to every database call, including indirect ones such as `AiTasks.send` (`.ai/instructions/database-rules.md` › Transactions). Keep transactions short.
+
+Never use `Model.findOrCreate`: production's DB user cannot create the temporary function it needs. Use `bulkCreate([row], { ignoreDuplicates: true })`, `upsert` or `create` instead (`.ai/instructions/database-rules.md` › Queries).

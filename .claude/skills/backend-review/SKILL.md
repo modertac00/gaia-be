@@ -31,6 +31,7 @@ Read every changed file fully and the direct callers/callees it touches. Also ch
 - DIP: service depends on a concrete repository class instead of the token.
 - SRP: service/class mixing unrelated use cases or > ~300 lines without reason.
 - Multi-write use case without a transaction.
+- `Model.findOrCreate` anywhere: it needs the PostgreSQL `TEMPORARY` privilege, which production does not grant. Use `bulkCreate([row], { ignoreDuplicates: true })`, `upsert` or `create`.
 - Missing tests for changed behaviour (service rules, e2e matrix).
 - Contract change that breaks consumers without version bump/notice.
 
