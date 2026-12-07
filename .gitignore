@@ -5,3 +5,8 @@ dist
 .tmp
 
 storage
+
+__pycache__/
+*.pyc
+dist-deploy/
+*.tsbuildinfo

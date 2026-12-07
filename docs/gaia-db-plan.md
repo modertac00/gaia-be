@@ -1,3 +1,5 @@
+> Historical application design reference. For active migration/deployment requirements see PRODUCTION_ENABLEMENT.md.
+
 # Gaia Database Plan
 
 ## Purpose

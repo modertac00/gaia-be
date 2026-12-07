@@ -8,3 +8,9 @@ Dockerfile
 docker-compose*.yml
 docker-compose*.yaml
 tsconfig.build.tsbuildinfo
+
+.git
+.env*
+__pycache__
+**/*.pyc
+dist-deploy

@@ -36,6 +36,7 @@ export class AuthService {
   ) { }
 
   async signup(dto: SignupDto): Promise<AuthSession> {
+    if (this.app.nodeEnv === 'production' && process.env.PUBLIC_SIGNUP_ENABLED !== 'true') throw new ForbiddenException('Registration is disabled')
     return this.run(async () => {
       await this.provider.createAccount(dto)
       return this.toGaiaSession(await this.provider.signInWithPassword(dto.email, dto.password))

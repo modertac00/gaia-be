@@ -1,11 +1,13 @@
-import { Controller, Get } from '@nestjs/common'
+import { Controller, Get, ServiceUnavailableException } from '@nestjs/common'
+import { InjectConnection } from '@nestjs/sequelize'
+import { Sequelize } from 'sequelize-typescript'
 import { Public } from './common/auth'
-
-@Controller('health')
+@Controller()
 export class HealthController {
-  @Public()
-  @Get()
-  getHealth() {
-    return { status: 'ok' }
+  constructor(@InjectConnection() private readonly db: Sequelize) {}
+  @Public() @Get('health') getHealth() { return { status: 'ok' } }
+  @Public() @Get('ready') async getReady() {
+    try { await this.db.query('SELECT 1 FROM public.gaia_message_outbox LIMIT 1'); return { status: 'ready' } }
+    catch { throw new ServiceUnavailableException('Database unavailable') }
   }
 }

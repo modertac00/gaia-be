@@ -2,6 +2,7 @@ services:
   api:
     build:
       context: .
+      dockerfile: Dockerfile.dev
     container_name: gaia-api
     restart: unless-stopped
     # Real values (Supabase keys, DB credentials) come from .env at runtime; .env is not baked into the image.
@@ -14,7 +15,7 @@ services:
       NODE_ENV: development
     ports:
       - "${API_PORT:-3001}:3001"
-    command: sh scripts/docker-dev-watch.sh
+    command: npm run start:dev
     volumes:
       - ./src:/app/src
       - ./scripts:/app/scripts
@@ -48,6 +49,7 @@ services:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - gaia_postgres_data:/var/lib/postgresql/data
+      - ./scripts/local-db-init.sql:/docker-entrypoint-initdb.d/01-gaia.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s

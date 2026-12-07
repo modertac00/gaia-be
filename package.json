@@ -10,9 +10,11 @@
     "test": "jest",
     "lint": "eslint \"src/**/*.ts\" \"scripts/**/*.ts\"",
     "db:migrate": "ts-node -r dotenv/config -r tsconfig-paths/register scripts/migrate.ts",
-    "db:migrate:up": "ts-node -r dotenv/config -r tsconfig-paths/register scripts/migrate-sequelize.ts up",
-    "db:migrate:down": "ts-node -r dotenv/config -r tsconfig-paths/register scripts/migrate-sequelize.ts down",
-    "account:create": "ts-node -r tsconfig-paths/register scripts/create-account.ts"
+    "account:create": "ts-node -r dotenv/config -r tsconfig-paths/register scripts/create-account.ts",
+    "build:deploy": "tsc -p tsconfig.deploy.json && tsc-alias -p tsconfig.deploy.json",
+    "db:plan": "ts-node -r dotenv/config scripts/check-migrations.ts",
+    "db:verify": "ts-node -r dotenv/config scripts/verify-db.ts",
+    "test:deployment": "python3 -m unittest discover -s test/deploy -p test_*.py"
   },
   "dependencies": {
     "@aws-sdk/client-sqs": "^3.1158.0",

@@ -1,0 +1,22 @@
+{
+  "application": "gaia",
+  "publicRoutingEnabled": true,
+  "domain": "api.research.modertaintelligence.com",
+  "routerId": "gaia-api",
+  "gateway": "existing-traefik",
+  "routeWorkflowEnabled": false,
+  "cluster": "moderta-production-cluster",
+  "ecsServiceName": "moderta-production-gaia-api",
+  "containerName": "gaia-api",
+  "containerPort": 3001,
+  "healthCheckPath": "/ready",
+  "apiBasePath": "api",
+  "corsAllowedOrigins": [
+    "https://research.modertaintelligence.com"
+  ],
+  "middleware": [
+    "security-headers@file",
+    "api-ratelimit@file"
+  ],
+  "notes": "Approved route; opt in with PUBLIC_INGRESS_ENABLED=true in the protected production environment and deploy Gaia. No separate gateway deployment."
+}
