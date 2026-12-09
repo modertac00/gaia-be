@@ -16,6 +16,7 @@ import { SourceClassificationHistoryModel } from '@/research-app/sources/models/
 import { SourceScreeningModel } from '@/research-app/sources/models/source-screening.model'
 import { SourceModel } from '@/research-app/sources/models/source.model'
 import { SourcesRepository } from '@/research-app/sources/repositories/sources.repository'
+import { SourceAdder } from '@/research-app/sources/services/source-adder.service'
 import { SourcesService } from '@/research-app/sources/services/sources.service'
 import { SourcesController } from '@/research-app/sources/sources.controller'
 
@@ -36,6 +37,7 @@ import { SourcesController } from '@/research-app/sources/sources.controller'
   controllers: [SourcesController],
   providers: [
     SourcesService,
+    SourceAdder,
     SourceQuestionHandler,
     RelatedPapersHandler,
     DocumentReadyHandler,
@@ -43,6 +45,6 @@ import { SourcesController } from '@/research-app/sources/sources.controller'
     SourceProcessingHandler,
     { provide: SOURCES_REPOSITORY, useClass: SourcesRepository },
   ],
-  exports: [SOURCES_REPOSITORY, DocumentReadyHandler, SourceClassifiedHandler],
+  exports: [SOURCES_REPOSITORY, SourceAdder, DocumentReadyHandler, SourceClassifiedHandler],
 })
 export class SourcesModule { }
