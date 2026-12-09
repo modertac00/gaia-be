@@ -17,6 +17,8 @@ import { ResearchAccess } from '@/research-app/research/services/research-access
 
 interface SocketData {
   userId?: string
+  /** Settles once the token check has finished, so a message that arrives early can wait for it. */
+  identified?: Promise<void>
 }
 
 @WebSocketGateway()
@@ -31,13 +33,20 @@ export class ResearchGateway implements OnGatewayConnection {
   ) { }
 
   async handleConnection(client: Socket): Promise<void> {
+    // Saved before the first await: the browser joins a research as soon as it connects,
+    // and that message must be able to wait for the token check below.
+    const data: SocketData = client.data
+    data.identified = this.identify(client, data)
+    await data.identified
+  }
+
+  private async identify(client: Socket, data: SocketData): Promise<void> {
     const userId = await this.findUserId(client)
     if (!userId) {
       client.disconnect(true)
       return
     }
 
-    const data: SocketData = client.data
     data.userId = userId
   }
 
@@ -45,6 +54,7 @@ export class ResearchGateway implements OnGatewayConnection {
   async subscribe(@ConnectedSocket() client: Socket, @MessageBody() body: unknown): Promise<{ ok: boolean; message?: string }> {
     const parsed = researchSubscriptionSchema.safeParse(body)
     const data: SocketData = client.data
+    await data.identified
     if (!parsed.success || !data.userId) return { ok: false, message: REALTIME_UNAUTHORIZED_MESSAGE }
 
     try {

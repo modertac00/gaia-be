@@ -20,6 +20,7 @@ import { AuditModule } from './research-app/audit/audit.module';
 import { AiRunsModule } from './research-app/ai-runs/ai-runs.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { ClarificationsModule } from './research-app/clarifications/clarifications.module';
+import { AssistantModule } from './research-app/assistant/assistant.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { ClarificationsModule } from './research-app/clarifications/clarificatio
     SupabaseModule,
     AuthModule,
     ClarificationsModule,
+    AssistantModule,
     ResearchModule,
     AiModule,
     SourcesModule,
