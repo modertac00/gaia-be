@@ -150,6 +150,16 @@ export class SourcesRepository {
     )
   }
 
+  /** The DOIs of the sources already in the research, lower-cased, so a found paper can be checked against them. */
+  async findDois(researchId: string, options: RepositoryOptions = {}): Promise<string[]> {
+    const rows = await this.sourceModel.findAll({
+      attributes: ['doi'],
+      where: { researchId, doi: { [Op.ne]: null } },
+      transaction: options.transaction,
+    })
+    return rows.flatMap((row) => (row.doi === null ? [] : [row.doi.trim().toLowerCase()]))
+  }
+
   /** The marker for the next source of the research: one more than the highest marker, 1 for the first. */
   async nextMarker(researchId: string, options: RepositoryOptions = {}): Promise<number> {
     const highest = await this.sourceModel.max<number | null, SourceModel>('marker', { where: { researchId }, transaction: options.transaction })
