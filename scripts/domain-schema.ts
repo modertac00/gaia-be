@@ -1,5 +1,19 @@
 // Frozen schema contract for WebSocket baseline.
 export const DOMAIN_SCHEMA = {
+  "research_assistant_messages": [
+    "id",
+    "research_id",
+    "role",
+    "type",
+    "text",
+    "tool_id",
+    "tool_call_id",
+    "status",
+    "data",
+    "llm_run_id",
+    "created_by",
+    "created_at"
+  ],
   "llm_runs": [
     "id",
     "research_id",
