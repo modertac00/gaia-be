@@ -1,6 +1,6 @@
 ---
 name: nestjs-cross-cutting
-description: Create or modify gaia-be cross-cutting building blocks in src/common, src/config and src/database — ZodValidationPipe, global JWT auth guard with @Public and @CurrentUser, global exception filter, Zod-validated env config, Sequelize database module, cursor pagination helpers, transaction runner. Use when a feature needs one of these and it does not exist yet, when adding a new guard/decorator/pipe/interceptor/filter, or when replacing per-handler boilerplate (e.g. bearer-token parsing) with a shared mechanism.
+description: Create or modify gaia-be cross-cutting building blocks in src/common, src/config and src/database — ZodValidationPipe, global JWT auth guard with @Public and @CurrentUser, Zod-validated env config, Sequelize database module, cursor pagination helpers, transaction runner. Use when a feature needs one of these and it does not exist yet, when adding a new guard/decorator/pipe/interceptor/filter, or when replacing per-handler boilerplate (e.g. bearer-token parsing) with a shared mechanism.
 ---
 
 # Cross-cutting building blocks
@@ -21,7 +21,7 @@ Reuse anything found. Never create a second pipe/guard/filter doing the same job
 |---|---|---|
 | Request validation | `references/zod-validation.pipe.ts` | `src/common/pipes/zod-validation.pipe.ts` |
 | Authentication | `references/auth.ts` (guard, `@Public`, `@CurrentUser`, `AuthenticatedUser`) | `src/common/auth/*` |
-| Error envelope | `references/http-exception.filter.ts` | `src/common/filters/http-exception.filter.ts` |
+| Response envelope, error filter, request ids, request logging | none: use `ApiModule.forRoot()` (`@moderta/core-sdk/api`) and `LoggingModule.forRoot()` (`@moderta/core-sdk/logging`), already in `AppModule` | — |
 | Typed env config | `references/env.config.ts` | `src/config/env.config.ts` |
 | Sequelize setup + transactions | `references/database.ts` | `src/database/*` |
 | Cursor pagination | `references/cursor-pagination.ts` | `src/common/database/cursor-pagination.ts` |
@@ -33,8 +33,8 @@ Split each reference into one-class-per-file at the target path. Dependencies to
 ```ts
 providers: [
   { provide: APP_GUARD, useClass: JwtAuthGuard },
-  { provide: APP_FILTER, useClass: HttpExceptionFilter },
 ]
+// The error filter and response interceptor come from ApiModule.forRoot() in AppModule.
 ```
 Mark public routes with `@Public()` (health, `POST /auth/login`).
 

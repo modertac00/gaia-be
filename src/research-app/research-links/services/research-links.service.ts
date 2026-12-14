@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common'
 import type { ResearchLink } from '@moderta/api-contracts/gaia'
-import { ListResult } from '@/common/http/response-results'
+import { ListResult } from '@moderta/core-sdk/api'
 import { RESEARCH_LINKS_REPOSITORY } from '@/research-app/research-links/interfaces/research-links-repository.interface'
 import { ResearchLinksRepository } from '@/research-app/research-links/repositories/research-links.repository'
 import { toResearchLink } from '@/research-app/research-links/utils/research-link-mapper'

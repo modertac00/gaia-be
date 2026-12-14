@@ -9,8 +9,8 @@ import {
   type ListActivityQuery,
 } from '@moderta/api-contracts/gaia'
 import { decodeCursor, toRecordPage } from '@/common/database/cursor-pagination'
-import { ValidationFailedException } from '@/common/http/api-exception'
-import { type ListResult, paginated } from '@/common/http/response-results'
+import { ValidationFailedException } from '@moderta/core-sdk/api'
+import { type ListResult, paginated } from '@moderta/core-sdk/api'
 import { AUDIT_REPOSITORY } from '@/research-app/audit/interfaces/audit-repository.interface'
 import { AuditRepository } from '@/research-app/audit/repositories/audit.repository'
 import {

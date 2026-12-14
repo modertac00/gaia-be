@@ -3,8 +3,8 @@ import { AI_RUN_NOT_FOUND_MESSAGE, type AiRun, INVALID_CURSOR_MESSAGE, type List
 import { AI_RUNS_REPOSITORY } from '@/ai/runs/ai-runs-repository.interface'
 import { AiRunsRepository } from '@/ai/runs/ai-runs.repository'
 import { decodeCursor, toRecordPage } from '@/common/database/cursor-pagination'
-import { ValidationFailedException } from '@/common/http/api-exception'
-import { type ListResult, paginated } from '@/common/http/response-results'
+import { ValidationFailedException } from '@moderta/core-sdk/api'
+import { type ListResult, paginated } from '@moderta/core-sdk/api'
 import { toAiRun } from '@/research-app/ai-runs/utils/ai-run-mapper'
 import { ResearchAccess } from '@/research-app/research/services/research-access.service'
 

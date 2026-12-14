@@ -20,7 +20,7 @@ import {
   type SourceQuestionAccepted,
 } from '@moderta/api-contracts/gaia'
 import { CurrentUser } from '@/common/auth'
-import type { ListResult } from '@/common/http/response-results'
+import type { ListResult } from '@moderta/core-sdk/api'
 import { ZodValidationPipe } from '@/common/pipes/zod-validation.pipe'
 import { SourcesService } from '@/research-app/sources/services/sources.service'
 import {

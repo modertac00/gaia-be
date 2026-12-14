@@ -14,6 +14,7 @@ import {
   type SignupDto,
   signupSchema,
 } from '@moderta/api-contracts/gaia'
+import { LogPayload } from '@moderta/core-sdk/logging'
 import { type AuthenticatedUser, CurrentUser, Public } from '@/common/auth'
 import { ZodValidationPipe } from '@/common/pipes/zod-validation.pipe'
 import { AuthService } from './services/auth.service'
@@ -28,6 +29,7 @@ import {
   ApiSignup,
 } from './auth.swagger'
 
+@LogPayload({ input: false, output: false })
 @ApiAuthController()
 @Controller('auth')
 export class AuthController {
