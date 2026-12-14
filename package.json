@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-sqs": "^3.1158.0",
-    "@moderta/api-contracts": "^0.3.10",
+    "@moderta/api-contracts": "^0.3.11",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.0",
     "@nestjs/core": "^11.0.1",
