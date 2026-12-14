@@ -2,15 +2,15 @@ import 'reflect-metadata'
 import { type ConfigType } from '@nestjs/config'
 import { RequestMethod } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
-import { AppModule } from './app.module'
+import { AppModule, CLOUDWATCH_SERVICE_NAME } from './app.module'
 import { appConfig } from './config'
-import { REQUEST_ID_HEADER } from '@/common/http/request-id'
+import { JsonLogger, REQUEST_ID_HEADER } from '@moderta/core-sdk/logging'
 import { setupSwagger } from '@/common/swagger'
 import { CorsIoAdapter } from '@/realtime/cors-io.adapter'
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule)
-  // Lets the queue consumers finish their in-flight messages when ECS stops the task (SIGTERM).
+  const app = await NestFactory.create(AppModule, { bufferLogs: true })
+  app.useLogger(new JsonLogger({ serviceName: CLOUDWATCH_SERVICE_NAME }))
   app.enableShutdownHooks()
   const config = app.get<ConfigType<typeof appConfig>>(appConfig.KEY)
 

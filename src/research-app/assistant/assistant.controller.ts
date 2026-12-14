@@ -17,7 +17,7 @@ import {
   startAssistantToolSchema,
 } from '@moderta/api-contracts/gaia'
 import { CurrentUser } from '@/common/auth'
-import type { ListResult } from '@/common/http/response-results'
+import type { ListResult } from '@moderta/core-sdk/api'
 import { ZodValidationPipe } from '@/common/pipes/zod-validation.pipe'
 import { AssistantService } from '@/research-app/assistant/services/assistant.service'
 import {

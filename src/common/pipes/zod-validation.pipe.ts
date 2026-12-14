@@ -1,7 +1,7 @@
 import { Injectable, type PipeTransform } from '@nestjs/common'
 import { API_FIELD_ERRORS_SELF_KEY, type ApiFieldErrors } from '@moderta/api-contracts/gaia'
 import type { ZodType } from 'zod'
-import { ValidationFailedException } from '@/common/http/api-exception'
+import { ValidationFailedException } from '@moderta/core-sdk/api'
 
 const BODY_KEY = 'body'
 

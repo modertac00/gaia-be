@@ -8,7 +8,7 @@ import {
   researchIdParamSchema,
 } from '@moderta/api-contracts/gaia'
 import { CurrentUser } from '@/common/auth'
-import type { ListResult } from '@/common/http/response-results'
+import type { ListResult } from '@moderta/core-sdk/api'
 import { ZodValidationPipe } from '@/common/pipes/zod-validation.pipe'
 import { AuditService } from '@/research-app/audit/services/audit.service'
 import { ApiAuditController, ApiGetAuditChecks, ApiListActivity } from './audit.swagger'

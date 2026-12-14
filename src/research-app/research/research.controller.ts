@@ -11,7 +11,7 @@ import {
   updateResearchSchema,
 } from '@moderta/api-contracts/gaia'
 import { CurrentUser } from '@/common/auth'
-import type { ListResult } from '@/common/http/response-results'
+import type { ListResult } from '@moderta/core-sdk/api'
 import { ZodValidationPipe } from '@/common/pipes/zod-validation.pipe'
 import { ResearchService } from '@/research-app/research/services/research.service'
 import { ApiCreateResearch, ApiGetResearch, ApiListResearch, ApiResearchController, ApiUpdateResearch } from './research.swagger'

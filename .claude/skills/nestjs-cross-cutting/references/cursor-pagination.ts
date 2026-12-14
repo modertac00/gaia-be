@@ -2,8 +2,9 @@
 // Order: created_at DESC, id DESC. Cursor is opaque base64url of "<iso>|<id>".
 import { Op, type Order, type WhereOptions } from 'sequelize'
 
-// Domain error (repositories never throw HTTP exceptions); HttpExceptionFilter maps it to 400.
+// Domain error (repositories never throw HTTP exceptions); the SDK error filter keeps a 4xx `status`.
 export class InvalidCursorError extends Error {
+  readonly status = 400
   constructor() {
     super('Invalid cursor')
   }

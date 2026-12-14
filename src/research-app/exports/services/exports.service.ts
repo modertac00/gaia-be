@@ -12,7 +12,7 @@ import {
   type Export,
   type ExportContent,
 } from '@moderta/api-contracts/gaia'
-import { ApiException } from '@/common/http/api-exception'
+import { ApiException } from '@moderta/core-sdk/api'
 import { ActivityRecorder } from '@/research-app/audit/services/activity-recorder.service'
 import { EXPORTS_REPOSITORY } from '@/research-app/exports/interfaces/exports-repository.interface'
 import { ExportsRepository } from '@/research-app/exports/repositories/exports.repository'

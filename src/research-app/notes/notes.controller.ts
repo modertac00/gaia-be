@@ -23,8 +23,9 @@ import {
   type UpdateNoteSectionDto,
   updateNoteSectionSchema,
 } from '@moderta/api-contracts/gaia'
+import { LogPayload } from '@moderta/core-sdk/logging'
 import { CurrentUser } from '@/common/auth'
-import type { ListResult } from '@/common/http/response-results'
+import type { ListResult } from '@moderta/core-sdk/api'
 import { ZodValidationPipe } from '@/common/pipes/zod-validation.pipe'
 import { NotesService } from '@/research-app/notes/services/notes.service'
 import {
@@ -39,6 +40,8 @@ import {
   ApiUpdateNoteSection,
 } from './notes.swagger'
 
+// The user's research writing and AI-written text: long and private, so only ids and status are logged.
+@LogPayload({ input: false, output: false })
 @ApiNotesController()
 @Controller('research/:researchId/note')
 export class NotesController {

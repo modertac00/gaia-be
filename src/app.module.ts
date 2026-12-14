@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common'
 import { ConfigModule } from '@nestjs/config'
+import { ApiModule } from '@moderta/core-sdk/api'
+import { LoggingModule } from '@moderta/core-sdk/logging'
 import { CommonModule } from './common/common.module'
 import { LoggerModule } from './log/logger.module'
 import { configModuleOptions } from './config'
@@ -22,9 +24,13 @@ import { RealtimeModule } from './realtime/realtime.module';
 import { ClarificationsModule } from './research-app/clarifications/clarifications.module';
 import { AssistantModule } from './research-app/assistant/assistant.module';
 
+export const CLOUDWATCH_SERVICE_NAME = 'gaia-be'
+
 @Module({
   imports: [
     ConfigModule.forRoot(configModuleOptions),
+    LoggingModule.forRoot({ serviceName: CLOUDWATCH_SERVICE_NAME, logRequests: true }),
+    ApiModule.forRoot(),
     LoggerModule,
     DatabaseModule,
     QueueModule,
