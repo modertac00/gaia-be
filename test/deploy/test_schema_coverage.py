@@ -3,7 +3,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 class SchemaCoverage(unittest.TestCase):
  def test_model_column_coverage(self):
-  ddl=(ROOT/'migrations/005_websocket_domain.sql').read_text()
+  ddl=''.join(f.read_text() for f in sorted((ROOT/'migrations').glob('*.sql')))
   schema=(ROOT/'scripts/domain-schema.ts').read_text().split('export const DOMAIN_SCHEMA = ',1)[1].split(' as const',1)[0]
   tables=json.loads(schema)
   for f in (ROOT/'src').rglob('*.model.ts'):
